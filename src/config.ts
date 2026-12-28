@@ -1,8 +1,9 @@
 import { Schema } from 'koishi'
 // 导入接口时重命名为 ConfigType，避免与下方的常量名冲突
 import { Config as ConfigType, SearchConfig } from './types'
+import { templateList } from './web/admin-meta'
 
-export const templateList = ['auto','content', 'only text', 'only media','only image', 'only video', 'proto', 'default', 'only description', 'custom','link'] as const
+export { templateList }
 
 /**
  * 将扁平化的搜索配置转换为嵌套的 SearchConfig
@@ -190,6 +191,10 @@ export const Config: Schema<ConfigType> = Schema.object({
   }).description('安全设置'),
   // customUrlEnable:Schema.boolean().description('开发中：允许使用自定义规则对网页进行提取，用于对非RSS链接抓取').default(false).experimental(),
   debug: Schema.union(["disable","error","info","details"] as const).default("disable").description('调试级别'),
+  admin: Schema.object({
+    enabled: Schema.boolean().description('启用内嵌管理页面，访问地址 <code>/rss-owl/admin</code><br>页面可查看运行状态、修改全部配置并管理订阅/队列/缓存').default(true),
+    token: Schema.string().role('secret').description('管理页面访问令牌<br>设置后页面需输入令牌才可操作；留空表示不鉴权（仅建议内网使用）').default(''),
+  }).description('管理页面设置'),
   logging: Schema.object({
     structured: Schema.boolean().description('启用结构化日志（JSON格式）').default(false),
     includeTimestamp: Schema.boolean().description('包含时间戳').default(true),

@@ -230,6 +230,13 @@ export class NotificationQueueManager {
   }
 
   /**
+   * 按状态列出队列任务（内嵌管理页面查看用）
+   */
+  async getTasks(status?: string, limit: number = 100): Promise<QueueTask[]> {
+    return this.store.listTasks(status, limit)
+  }
+
+  /**
    * 重试失败的任务
    */
   async retryFailedTasks(taskId?: number): Promise<number> {

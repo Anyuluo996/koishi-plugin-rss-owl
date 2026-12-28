@@ -1,7 +1,7 @@
 {
   "name": "@anyul/koishi-plugin-rss",
   "description": "Koishi RSS订阅器，支持多种RSS源、图片渲染、AI摘要等高级功能",
-  "version": "5.5.0",
+  "version": "5.6.0",
   "main": "lib/index.js",
   "typings": "lib/index.d.ts",
   "packageManager": "pnpm@10.12.1",
@@ -12,7 +12,8 @@
     "url": "git+https://github.com/Anyuluo996/koishi-plugin-rss-owl.git"
   },
   "files": [
-    "lib"
+    "lib",
+    "dist"
   ],
   "koishi": {
     "description": {
@@ -30,7 +31,13 @@
     "news"
   ],
   "peerDependencies": {
+    "@koishijs/plugin-console": "^5.11.0",
     "koishi": "^4.18.10"
+  },
+  "peerDependenciesMeta": {
+    "@koishijs/plugin-console": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@koishijs/censor": "^1.1.0",
@@ -46,6 +53,8 @@
   "devDependencies": {
     "@eslint/js": "^8.57.1",
     "@jest/globals": "^30.2.0",
+    "@koishijs/client": "^5.30.11",
+    "@koishijs/plugin-console": "^5.30.11",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.0.1",
     "eslint": "^9.39.4",
@@ -60,7 +69,9 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "test:ci": "jest --ci --reporters=default",
-    "build": "tsc",
+    "build": "tsc && koishi-console build .",
+    "build:server": "tsc",
+    "build:console": "koishi-console build .",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests",
     "lint:fix": "eslint src tests --fix"

@@ -31,6 +31,9 @@ import { SubscriptionStore } from './core/subscription-store'
 import { initMessageCache, disposeMessageCache } from './utils/message-cache'
 import { registerMessageCacheService } from './services/message-cache-service'
 import { NotificationQueueManager } from './core/notification-queue'
+import { AdminOverrideStore } from './web/admin-overrides'
+import { registerAdminService } from './web/admin-service'
+import { registerConsoleService } from './console'
 
 // Import database and constants
 import { setupDatabase } from './database'
@@ -91,8 +94,33 @@ export function apply(ctx: Context, config: Config) {
     registerMessageCacheService(ctx)
   }
 
+  // 内嵌管理页面：加载持久化的配置覆盖项（data/rss-owl-admin-overrides.json），
+  // 就地合并进运行时 config，再注册 /rss-owl/admin 页面与 API。
+  // 加载必须在 ready（feeder 启动）之前完成，保证覆盖项在调度器读配置前生效。
+  const adminOverrides = new AdminOverrideStore(ctx, config)
+  const adminDeps = {
+    config,
+    store: subscriptionStore,
+    queueManager,
+    overrides: adminOverrides,
+    httpFn: $http,
+    processor,
+  }
+
+  // 独立页面（server 服务存在时注册，令牌鉴权见 admin.token 配置）
+  registerAdminService({ ctx, ...adminDeps })
+
+  // Koishi 控制台页面（console 服务存在时注册，走控制台登录态鉴权）
+  ctx.inject(['console'], (scope) => {
+    registerConsoleService({ ctx: scope, ...adminDeps })
+  })
+
   // Lifecycle management
   ctx.on('ready', async () => {
+    await adminOverrides.load()
+    adminOverrides.applyTo(config)
+    // 覆盖项可能修改了 debug 分区，重放一次日志分级同步
+    applyDebugLevel(config)
     startFeeder(ctx, config, $http, processor, queueManager)
   })
 

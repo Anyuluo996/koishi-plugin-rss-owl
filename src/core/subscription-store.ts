@@ -27,6 +27,21 @@ export class SubscriptionStore {
   }
 
   /**
+   * 查询全部订阅（内嵌管理页面使用；行数大时调用方自行分页）。
+   */
+  async findAll(): Promise<RssOwlRow[]> {
+    return this.ctx.database.get('rssOwl', {})
+  }
+
+  /**
+   * 按主键查询单条订阅。
+   */
+  async findById(id: number): Promise<RssOwlRow | null> {
+    const rows = await this.ctx.database.get('rssOwl', { id })
+    return rows[0] ?? null
+  }
+
+  /**
    * 按 群组 + URL 查询（用于编辑推送目标时判断目标群是否已有同源订阅）。
    */
   async findByGuildAndUrl(platform: string, guildId: string, url: string): Promise<RssOwlRow[]> {

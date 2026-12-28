@@ -87,6 +87,15 @@ export interface Config {
   debug?: "disable"|"error"|"info"|"details"
   logging?: LoggingConfig
   tdl?: TdlConfig
+  admin?: AdminConfig
+}
+
+/**
+ * 内嵌管理页面配置
+ */
+export interface AdminConfig {
+  enabled?: boolean   // 是否启用 /rss-owl/admin 页面（默认 true）
+  token?: string      // 访问令牌；为空不鉴权（内网使用）
 }
 
 export const debugLevel = ["disable","error","info","details"]

@@ -91,6 +91,19 @@ export class NotificationQueueStore {
     ].slice(0, this.batchSize)
   }
 
+  /**
+   * 按状态列出任务（内嵌管理页面查看用，按 id 降序 = 新任务在前）。
+   * @param status 不传则列出全部状态
+   */
+  async listTasks(status?: string, limit: number = 100): Promise<QueueTask[]> {
+    const query: Record<string, any> = status ? { status } : {}
+    return this.ctx.database.get(
+      RSS_NOTIFICATION_QUEUE_TABLE,
+      query,
+      { limit, sort: { id: 'desc' } },
+    ) as Promise<QueueTask[]>
+  }
+
   async markTaskSuccess(taskId: number): Promise<void> {
     await this.ctx.database.set(RSS_NOTIFICATION_QUEUE_TABLE, { id: taskId }, {
       status: 'SUCCESS',
