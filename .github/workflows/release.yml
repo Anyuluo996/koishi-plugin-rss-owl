@@ -1,0 +1,63 @@
+# npm 自动发布
+# 触发：推送 v* 标签到 origin（发布流水线以标签为触发条件）。
+# 前置：CI 质量门禁（ci.yml）在 push 时已跑 lint/typecheck/build/test；
+# 本工作流在发布前再完整构建一次，保证产物来自干净检出。
+# 用法：
+#   git tag v5.6.1 && git push origin v5.6.1
+# 要求：tag 名必须与 package.json 的 version 一致（v 前缀），不一致直接失败。
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  # npm provenance（发布溯源到本仓库本次运行）
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify tag matches package.json version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          echo "tag: v${TAG_VERSION} / package.json: ${PKG_VERSION}"
+          if [ "${TAG_VERSION}" != "${PKG_VERSION}" ]; then
+            echo "::error::标签 v${TAG_VERSION} 与 package.json 版本 ${PKG_VERSION} 不一致"
+            exit 1
+          fi
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        # 版本由 package.json 的 packageManager 字段决定（单一来源）
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build (tsc + koishi-console build)
+        run: pnpm run build
+
+      - name: Publish
+        run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
