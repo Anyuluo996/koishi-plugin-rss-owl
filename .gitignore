@@ -24,3 +24,6 @@ src/index.ts.bak
 *.md
 jest.config.js.env.npm
 .env.npm
+
+# test coverage output
+coverage/
