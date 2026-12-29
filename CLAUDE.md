@@ -11,6 +11,7 @@
 - [项目结构](#项目结构)
 - [函数复用指南](#函数复用指南)
 - [开发工作流](#开发工作流)
+- [发布流程](#发布流程)
 - [测试要求](#测试要求)
 - [文档规范](#文档规范)
 
@@ -570,6 +571,42 @@ chore: 更新依赖版本
    git checkout develop
    git merge feature/html-monitor
    ```
+
+---
+
+## 🚢 发布流程（npm Trusted Publishing / OIDC）
+
+> 发布完全由 GitHub Actions 自动完成：**无 npm token、无 2FA 交互**。质量门禁（ci.yml）必须在发布前保持全绿。
+
+### 标准发版步骤
+
+```bash
+# 1. bump package.json 版本（手工或 npm version patch/minor）
+# 2. 提交（版本号写进 commit message）
+git commit -m "chore: bump version to X.Y.Z"
+
+# 3. 打 tag（必须与 package.json version 一致，v 前缀，不一致 CI 直接失败）
+git tag vX.Y.Z
+
+# 4. 推送（含 tag，触发 .github/workflows/publish.yml）
+git push origin main --tags
+```
+
+CI 链路：校验 tag==package.json → pnpm install --frozen-lockfile → pnpm run build（tsc + koishi-console build）→ `npm publish --access public`（OIDC 自动认证）。
+
+### 发布约束（重要）
+
+- **workflow 文件名与 npmjs.com 绑定强绑定**：包 `@anyul/koishi-plugin-rss` 的 Settings → Trusted publishing 绑定的是 `Anyuluo996/koishi-plugin-rss-owl` + **`publish.yml`**（区分大小写）。改 workflow 文件名必须同步改 npmjs.com 绑定（配置不可编辑，只能删了重建），否则 registry 报「OIDC token exchange error - package not found」。
+- **禁止长期 npm token 发布**：npm 新政 2027-02-28 起 bypass-2FA token 直接发布被关停；本仓库已移除 `secrets.NPM_TOKEN`，不要加回来。
+- **scoped 包必须 `--access public`**（包名 `@anyul/koishi-plugin-rss`）。
+- **依赖变更须同步 pnpm-lock.yaml**（CI 是 `--frozen-lockfile`）。
+- **ci.yml 质量门禁（lint/typecheck/build/test）全绿是发版硬性前提**。
+
+### 发布失败排障
+
+- Publish 步骤加 `--loglevel verbose` 看 OIDC 交换日志（npm 源码 `lib/utils/oidc.js`：检测 GitHub Actions 环境 + `ACTIONS_ID_TOKEN_REQUEST_URL/TOKEN`，verbose 日志含 registry 交换端点的具体报错）。
+- `ENEEDAUTH` = OIDC 未触发或交换失败；`EOTP`/`E404` = 有 token 抢占（检查环境是否残留 NODE_AUTH_TOKEN）。
+- **应急兜底**：本地 `npm stage publish --registry=https://registry.npmjs.org --proxy=null --https-proxy=null`（staged 无需 2FA），随后在 npmjs.com Staged Packages 点 Approve（passkey）。
 
 ---
 
