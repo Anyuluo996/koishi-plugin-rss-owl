@@ -66,5 +66,5 @@ jobs:
       # Trusted Publishing（OIDC）：无 NODE_AUTH_TOKEN，npm 自动用 id-token 换短期发布凭证
       - name: Publish
         run: |
-      unset NODE_AUTH_TOKEN   # 防 setup-node/环境残留 token 抢占 OIDC
-      npm publish --access public
+          unset NODE_AUTH_TOKEN   # 防 setup-node/环境残留 token 抢占 OIDC
+          npm publish --access public
