@@ -67,4 +67,4 @@ jobs:
       - name: Publish
         run: |
           unset NODE_AUTH_TOKEN   # 防 setup-node/环境残留 token 抢占 OIDC
-          npm publish --access public
+          npm publish --access public --loglevel verbose
