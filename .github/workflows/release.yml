@@ -1,10 +1,13 @@
-# npm 自动发布
+# npm 自动发布（Trusted Publishing / OIDC）
 # 触发：推送 v* 标签到 origin（发布流水线以标签为触发条件）。
 # 前置：CI 质量门禁（ci.yml）在 push 时已跑 lint/typecheck/build/test；
 # 本工作流在发布前再完整构建一次，保证产物来自干净检出。
+# 前置（一次性）：npmjs.com 包 @anyul/koishi-plugin-rss → Settings → Trusted publishing
+# 绑定 GitHub Actions：Anyuluo996 / koishi-plugin-rss-owl / release.yml
 # 用法：
 #   git tag v5.6.1 && git push origin v5.6.1
 # 要求：tag 名必须与 package.json 的 version 一致（v 前缀），不一致直接失败。
+# 认证：无 npm token secret，npm ≥11.5.1 自动用 GitHub OIDC 短期凭证换发布授权。
 
 name: Release
 
@@ -51,13 +54,16 @@ jobs:
           cache: 'pnpm'
           registry-url: 'https://registry.npmjs.org'
 
+      # node 22 自带 npm 10 不支持 OIDC 可信发布，钉 npm 11.15.0（兼容全系列 node 22）
+      - name: Ensure npm >= 11.5.1 for OIDC trusted publishing
+        run: npm install -g npm@11.15.0
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Build (tsc + koishi-console build)
         run: pnpm run build
 
+      # Trusted Publishing（OIDC）：无 NODE_AUTH_TOKEN，npm 自动用 id-token 换短期发布凭证
       - name: Publish
-        run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
