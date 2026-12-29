@@ -40,7 +40,7 @@ async function testAllEngines() {
   // 测试 SearXNG
   console.log('【2/3】测试 SearXNG 搜索')
   try {
-    const r2 = await searchWithSearxng(testConfig, 'Rust 编程语言', 'http://10.126.126.3:11068', { maxResults: 3 })
+    const r2 = await searchWithSearxng(testConfig, 'Rust 编程语言', 'http://127.0.0.1:8080', { maxResults: 3 })
     results.push({ engine: 'SearXNG', success: r2.success, count: r2.results.length })
     console.log(`  ✓ 状态: ${r2.success ? '成功' : '失败'}`)
     console.log(`  ✓ 结果数: ${r2.results.length}`)

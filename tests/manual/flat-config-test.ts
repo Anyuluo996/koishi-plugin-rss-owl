@@ -15,7 +15,7 @@ const flatSearchConfig = {
   tavilyApiKey: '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',
   tavilySearchDepth: 'basic' as const,
   tavilyIncludeAnswer: true,
-  searxngInstanceUrl: 'http://10.126.126.3:11068',
+  searxngInstanceUrl: 'http://127.0.0.1:8080',
   searxngLanguage: 'zh',
   volcengineApiKey: '071126d1-6d02-48b7-a4c8-4d2ede320560',
   volcengineModels: 'doubao-seed-1-6-lite-251015,doubao-seed-1-6-flash-250828',

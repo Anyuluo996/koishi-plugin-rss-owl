@@ -79,7 +79,7 @@ async function testAutoEngineSelection() {
       searchDepth: 'basic'
     },
     searxng: {
-      instanceUrl: 'http://10.126.126.3:11068',
+      instanceUrl: 'http://127.0.0.1:8080',
       language: 'zh'
     },
     volcengine: {
@@ -130,7 +130,7 @@ async function testAllEnginesConfigured() {
       apiKey: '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'
     },
     searxng: {
-      instanceUrl: 'http://10.126.126.3:11068'
+      instanceUrl: 'http://127.0.0.1:8080'
     },
     volcengine: {
       apiKey: '071126d1-6d02-48b7-a4c8-4d2ede320560',
